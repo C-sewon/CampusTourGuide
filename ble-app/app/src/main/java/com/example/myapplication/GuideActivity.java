@@ -26,6 +26,8 @@ public class GuideActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 다른 투어 화면처럼 방문 기록을 먼저 읽는다. 가이드부터 다시 열려도 자동 도착이 저장된 기록 위에 쌓이게 (PR #68 리뷰)
+        TourProgress.init(this);
         setContentView(R.layout.activity_guide);
         getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.tour_background));
         TourTabs.setup(this, TourTabs.Tab.GUIDE);
