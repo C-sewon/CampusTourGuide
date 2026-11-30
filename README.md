@@ -10,7 +10,7 @@
 | `app/`, `tests/` | 서버와 서버 테스트. 이 README가 설명합니다. |
 | `ble-app/` | 안드로이드 앱. 빌드와 설치, BLE 스캔, 업로드는 [ble-app/README.md](ble-app/README.md) |
 | `docs/backend-design.md` | 백엔드 설계 문서 |
-| `docs/design/` | 11/24에 LMS에 제출한 설계 문서 4종(PDF). 제출 뒤에 바뀐 내용은 반영되어 있지 않습니다. |
+| `docs/design/` | 설계 문서 4종(PDF)의 프로젝트 최종본(11/30). 11/24에 LMS에 제출한 판은 PR #67의 커밋에 남아 있습니다. |
 | `docs/tour_default.json` | 앱에 넣어 두는 기본 코스 목록 |
 
 ## 프로젝트 소개
