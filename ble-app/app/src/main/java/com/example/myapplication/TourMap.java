@@ -77,14 +77,40 @@ public final class TourMap {
 
     /** 내 위치 아이콘: 연한 파란 원 위에 흰 테두리 파란 점 (프로토타입의 현재 위치 점) */
     public static BitmapDrawable myLocationIcon(Context context) {
+        return myLocationIcon(context, null);
+    }
+
+    private static BitmapDrawable headingIcon;
+
+    /** 북쪽(위)을 바라보는 부채꼴이 붙은 내 위치 점. 한 번만 만들고, 마커를 돌려서 방향을 나타낸다 */
+    public static BitmapDrawable headingIcon(Context context) {
+        if (headingIcon == null) headingIcon = myLocationIcon(context.getApplicationContext(), 0f);
+        return headingIcon;
+    }
+
+    /**
+     * 내 위치 점. heading(북쪽에서 시계 방향, 도)이 있으면 그쪽으로 반투명 부채꼴을 그린다 (구글 지도처럼).
+     * 지도는 돌리지 않으므로 아이콘 위쪽이 북쪽이다.
+     */
+    public static BitmapDrawable myLocationIcon(Context context, Float heading) {
         float density = context.getResources().getDisplayMetrics().density;
-        int size = Math.round(34 * density);
+        int size = Math.round((heading == null ? 34 : 96) * density);
         Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         float r = size / 2f;
+        if (heading != null) {
+            // 바라보는 방향 부채꼴: 가운데가 진하고 끝으로 갈수록 옅게
+            float reach = 46 * density;
+            paint.setShader(new android.graphics.RadialGradient(r, r, reach,
+                    0x8C2F6BD9, 0x002F6BD9, android.graphics.Shader.TileMode.CLAMP));
+            android.graphics.RectF oval = new android.graphics.RectF(r - reach, r - reach, r + reach, r + reach);
+            // drawArc의 0도는 오른쪽(동쪽)이라 -90도 해서 위쪽(북쪽)을 0도로 맞춘다
+            canvas.drawArc(oval, heading - 90f - 30f, 60f, true, paint);
+            paint.setShader(null);
+        }
         paint.setColor(0x2E2F6BD9);
-        canvas.drawCircle(r, r, r, paint);
+        canvas.drawCircle(r, r, 17 * density, paint);
         paint.setColor(0xFFFFFFFF);
         canvas.drawCircle(r, r, 9 * density, paint);
         paint.setColor(0xFF2F6BD9);
