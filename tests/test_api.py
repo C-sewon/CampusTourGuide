@@ -537,3 +537,21 @@ def test_json_body_has_korean_text_as_utf8(client):
     # 본문은 한글을 그대로 UTF-8 로 담는다 (유니코드 이스케이프로 바꾸지 않음)
     spot = client.get("/api/spots/1")
     assert "도서관" in spot.content.decode("utf-8")
+
+
+@pytest.mark.parametrize("ahead", [600, 365 * 86400, 10**20])
+def test_post_reading_rejects_future_measured_at(client, ahead):
+    """미래 시각의 값이 저장되면 계속 최신값으로 뽑혀 그 뒤의 정상 값이 가려진다."""
+    now = int(time.time())
+    r = client.post("/api/readings", json=reading(measured_at=now + ahead, temperature=44.0))
+    assert r.status_code == 422
+    assert client.post("/api/readings", json=reading(measured_at=now - 10, temperature=10.0)).status_code == 201
+    sensor = next(s for s in client.get("/api/sensors/status").json() if s["sensor_id"] == 1)
+    assert sensor["latest_reading"]["measured_at"] == now - 10
+    assert sensor["latest_reading"]["temperature"] == 10.0
+
+
+def test_post_reading_allows_slightly_fast_sensor_clock(client):
+    """센서 시계가 5분 안에서 빠른 것은 연구실 값과 똑같이 받는다."""
+    r = client.post("/api/readings", json=reading(measured_at=int(time.time()) + 240))
+    assert r.status_code == 201

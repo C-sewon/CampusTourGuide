@@ -1,4 +1,8 @@
+import time
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from . import processing
 
 
 class ReadingIn(BaseModel):
@@ -13,7 +17,7 @@ class ReadingIn(BaseModel):
         pattern=r"^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$",
         description="센서 MAC 주소. iOS 는 알 수 없어 생략할 수 있다",
     )
-    measured_at: int = Field(ge=0, description="패킷의 측정 시각 (Unix 초)")
+    measured_at: int = Field(ge=0, description="패킷의 측정 시각 (Unix 초). 서버 시각보다 5분 넘게 미래면 422")
     temperature: float = Field(description="℃. 현실적인 범위(-20~45) 밖이면 저장은 하되 오류값으로 제외")
     humidity: float = Field(description="%. 범위(0~100) 밖이면 저장은 하되 오류값으로 제외")
     aqi: int | None = Field(default=None, ge=0, le=255)
@@ -25,6 +29,13 @@ class ReadingIn(BaseModel):
     @classmethod
     def normalize_mac(cls, v: str | None) -> str | None:
         return v.upper().replace("-", ":") if v else v
+
+    @field_validator("measured_at")
+    @classmethod
+    def reject_future(cls, v: int) -> int:
+        if v > time.time() + processing.FUTURE_TOLERANCE_SECONDS:
+            raise ValueError("measured_at 이 서버 시각보다 5분 넘게 미래입니다. 센서 시계를 확인하세요")
+        return v
 
 
 class ReadingOut(BaseModel):

@@ -531,7 +531,7 @@ BLE로 읽은 값을 우리 서버에 직접 올리는 API입니다. **지금 �
 | --- | --- | --- |
 | `ble_name` | O | BLE 광고 이름 (1~50자, 예: `opensrc1`) |
 | `mac` | | 센서 MAC. iOS는 알 수 없어 생략 가능. 소문자·하이픈도 같은 MAC으로 처리 |
-| `measured_at` | O | 패킷의 측정 시각 (Unix 초, 0 이상) |
+| `measured_at` | O | 패킷의 측정 시각 (Unix 초, 0 이상). 서버 시각보다 5분 넘게 미래면 422 |
 | `temperature` | O | ℃ (앱이 x100 정수를 실수로 풀어서 보냄) |
 | `humidity` | O | % |
 | `aqi`, `tvoc`, `eco2` | | 공기질 (0~255, 0~65535, 0~65535). 서버에는 저장만 함 |
@@ -553,7 +553,7 @@ BLE로 읽은 값을 우리 서버에 직접 올리는 API입니다. **지금 �
 | 201 | `{"status": "created"}` | 새로 저장 | 성공 |
 | 200 | `{"status": "duplicate"}` | 같은 센서의 같은 `measured_at`이 이미 있음. 먼저 저장된 값을 유지 | 성공으로 처리 |
 | 404 | `{"detail": "등록되지 않은 센서입니다"}` | 등록되지 않은 센서 | 재시도하지 않음 |
-| 422 | 오류 위치 목록 | 본문 형식 오류 (필수 필드 누락, MAC 형식 등) | 재시도하지 않음 |
+| 422 | 오류 위치 목록 | 본문 형식 오류 (필수 필드 누락, MAC 형식 등) 또는 5분 넘게 미래인 `measured_at` | 재시도하지 않음 |
 
 온도 -20~45도, 습도 0~100%를 벗어난 값은 거절하지 않고 **저장한 뒤 오류값으로 제외**합니다. (보내는 쪽이 같은 요청을 반복해서 다시 보내지 않게 하기 위함)
 
@@ -814,7 +814,7 @@ pytest 290개가 통과합니다. (`pytest` 한 줄로 실행)
 | --- | --- | --- | --- |
 | **앱이 우리 서버에 접속하지 못함** (서버가 꺼짐, 같은 Wi-Fi가 아님, IP가 바뀜, 노트북 절전) | 서버 쪽에서 할 수 있는 일은 없습니다. 시연 전에 점검 도구(`python -m app.check_server`)와 README의 "시연 전 점검"으로 미리 확인합니다. | 코스 목록은 폰에 저장한 마지막 목록, 없으면 앱에 넣은 기본 목록 (PR #49). 홈: "서버에 연결할 수 없어 기온 없이 추천해요"와 가장 긴 코스, 센서 점은 회색. 장소 안내: "지금은 이 근처 센서 값을 받을 수 없어요". **센서 감지와 도착, 방문 기록은 계속 됩니다.** 방문 기록은 도착 시각과 함께 폰에 저장되고, 내 코스도 만들 수 있습니다. (PR #57) | `tests/test_check_server.py::test_main_reports_an_unreachable_server`<br>`tests/test_export_tour.py::test_snapshot_has_no_temperatures` |
 | **서버 DB가 예전 구조** (표나 칸을 바꾼 뒤 예전 `campus_tour.db`로 켬) | 시작할 때 어느 표가 예전 구조인지 알려 주고 **멈춥니다.** `campus_tour.db`를 지우고 다시 켜면 됩니다. | (서버가 꺼진 상태와 같음) | `tests/test_api.py::test_old_readings_table_is_detected_with_clear_message`<br>`tests/test_api.py::test_old_sensors_table_is_detected_too`<br>`tests/test_spot_sensors.py::test_old_spots_table_is_detected` |
-| **값을 우리 서버로 올릴 때** (업로드 API, 보조 경로) | 같은 (센서, 측정 시각)이면 `200 duplicate`, 등록되지 않은 센서는 `404`, 형식이 틀리면 `422`입니다. 범위 밖 값은 저장한 뒤 제외합니다. | **지금 앱은 이 API를 쓰지 않습니다.** (앱의 업로드는 연구실 서버로만 감) | `tests/test_api.py::test_post_reading_created_then_duplicate`<br>`tests/test_api.py::test_post_reading_rejects_unregistered_sensor`<br>`tests/test_api.py::test_post_reading_validation` |
+| **값을 우리 서버로 올릴 때** (업로드 API, 보조 경로) | 같은 (센서, 측정 시각)이면 `200 duplicate`, 등록되지 않은 센서는 `404`, 형식이 틀리거나 `measured_at`이 5분 넘게 미래면 `422`입니다. 범위 밖 값은 저장한 뒤 제외합니다. | **지금 앱은 이 API를 쓰지 않습니다.** (앱의 업로드는 연구실 서버로만 감) | `tests/test_api.py::test_post_reading_created_then_duplicate`<br>`tests/test_api.py::test_post_reading_rejects_unregistered_sensor`<br>`tests/test_api.py::test_post_reading_validation`<br>`tests/test_api.py::test_post_reading_rejects_future_measured_at` |
 | **없는 장소 번호를 물음** | `404`와 `{"detail": "spot not found"}`를 줍니다. | 앱은 `/api/spots/{id}`를 부르지 않습니다. | `tests/test_api.py::test_spots_and_404` |
 
 ### D. 코스 추천에서의 예외
