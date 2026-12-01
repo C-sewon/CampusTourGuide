@@ -103,11 +103,20 @@ public class SpotActivity extends AppCompatActivity {
             if (last == null || course == null) return;
             if (myLocation == null) fitPending = true;
             myLocation = new GeoPoint(last.getLatitude(), last.getLongitude());
+            // 방향 센서가 없는 폰은 걷는 방향(GPS)으로 대신한다. 멈춰 있으면 방향을 모르므로 숨긴다
+            if (!heading.available()) {
+                myHeading = last.hasBearing() && last.getSpeed() > 0.5f ? last.getBearing() : null;
+            }
             showMap();
         }
     };
     private final ActivityResultLauncher<String[]> permissionLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), granted -> startLocationUpdates());
+
+    /** 폰이 바라보는 방향 (북쪽에서 시계 방향, 도). 모르면 null. 지도의 내 위치 점에 부채꼴로 보인다 */
+    private Float myHeading;
+    private Marker meMarker;
+    private TourHeading heading;
 
     private HomeApi api;
     private HomeApi.Course course;
@@ -159,6 +168,14 @@ public class SpotActivity extends AppCompatActivity {
         tvDistance = findViewById(R.id.tvDistance);
         TourMap.setup(this, mapView);
         locationClient = LocationServices.getFusedLocationProviderClient(this);
+        heading = new TourHeading(this, degrees -> {
+            myHeading = degrees;
+            // 지도 전체를 다시 그리지 않고 내 위치 점만 바꾼다
+            if (meMarker != null) {
+                meMarker.setIcon(TourMap.myLocationIcon(this, myHeading));
+                mapView.invalidate();
+            }
+        });
         // 위치 권한은 한 번만 묻는다. 거절하면 이전 장소에서 선을 긋는다
         if (savedInstanceState == null && !hasLocationPermission()) {
             permissionLauncher.launch(new String[]{
@@ -211,6 +228,7 @@ public class SpotActivity extends AppCompatActivity {
         super.onResume();
         mapView.onResume();
         startLocationUpdates();
+        heading.start();
         TourScanner.get(this).refresh();
     }
 
@@ -219,6 +237,7 @@ public class SpotActivity extends AppCompatActivity {
         super.onPause();
         mapView.onPause();
         locationClient.removeLocationUpdates(locationCallback);
+        heading.stop();
     }
 
     @Override
@@ -349,6 +368,7 @@ public class SpotActivity extends AppCompatActivity {
         List<Overlay> old = new ArrayList<>();
         for (Overlay o : mapView.getOverlays()) if (o instanceof Marker || o instanceof Polyline) old.add(o);
         mapView.getOverlays().removeAll(old);
+        meMarker = null;
 
         GeoPoint target = point(course.spots.get(index).spot);
         if (target == null) {
@@ -423,10 +443,11 @@ public class SpotActivity extends AppCompatActivity {
             Marker me = new Marker(mapView);
             me.setPosition(myLocation);
             me.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
-            me.setIcon(TourMap.myLocationIcon(this));
+            me.setIcon(TourMap.myLocationIcon(this, myHeading));
             me.setInfoWindow(null);
             me.setOnMarkerClickListener((m, map) -> true);
             mapView.getOverlays().add(me);
+            meMarker = me;
         }
 
         if (fitPending) {
