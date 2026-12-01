@@ -347,7 +347,7 @@ flowchart TD
 | --- | --- |
 | `id`, `name`, `name_en`, `description`, `description_en` | 장소 정보 (영어는 없으면 `null`) |
 | `latitude`, `longitude` | 장소 좌표. 모르면 `null` |
-| `has_card` | 이 장소에 도착하면 앱이 카드를 띄우는지(#37). 핵심 코스의 장소는 모두 `true`이고, 개신문화관, 박물관, 야외공연장도 `true`. 핵심 코스 장소의 카드에는 "핵심 코스 N곳 중 M곳 방문"을, 그 밖의 장소는 장소 소개를 보여 주는 것은 앱이 정함 |
+| `has_card` | 이 장소에 도착하면 앱이 카드를 띄우는지(#37). 핵심 코스의 장소는 모두 `true`이고, 사회과학대 입구, 개신문화관, 야외공연장도 `true`. 핵심 코스 장소의 카드에는 "핵심 코스 N곳 중 M곳 방문"을, 그 밖의 장소는 장소 소개를 보여 주는 것은 앱이 정함 |
 | `arrival.method` | `ble_auto`: 장소에 설치된 센서가 있어 BLE로 도착을 자동 판정(수동 버튼은 보조). `manual`: 센서가 없어 방문객이 "도착" 버튼으로 체크 |
 | `arrival.sensors` | 도착 판정에 쓰는, 이 장소에 설치된 센서(`sensor_id`, `ble_name`, `mac`, `location`). `manual`이면 빈 목록. 앱이 스캔한 센서가 이 목록에 있으면 이 장소에 도착한 것 |
 | `latest_reading` | 현재 온도. 값이 없으면 `null` |

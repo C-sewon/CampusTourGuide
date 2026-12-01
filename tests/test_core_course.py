@@ -32,7 +32,7 @@ def test_the_tour_has_exactly_one_core_course_and_it_is_the_core_course(tour_cli
 def test_the_core_course_spots_are_the_three_spots_for_the_card(tour_client):
     core = next(c for c in tour_client.get("/api/courses").json() if c["is_core"])
     spots = [s["spot"]["name"] for s in sorted(core["spots"], key=lambda s: s["position"])]
-    assert spots == ["도서관 뒤편", "솔못", "사회과학대 입구"]
+    assert spots == ["도서관 뒤편", "솔못", "박물관"]
 
 
 def test_the_core_course_is_the_shortest_course_so_the_card_matches_the_recommendation(tour_client):
