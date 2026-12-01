@@ -152,7 +152,7 @@ public final class TourCards {
         return "핵심 코스 " + total + "곳 중 " + visited + "곳 방문";
     }
 
-    /** 완주 카드 소개. 예: "도서관 뒤편 · 솔못 · 사회과학대 입구, 핵심 코스 3곳을 모두 걸었어요." */
+    /** 완주 카드 소개. 예: "도서관 뒤편 · 솔못 · 박물관, 핵심 코스 3곳을 모두 걸었어요." */
     public static String completeIntro(List<String> coreNames) {
         StringBuilder sb = new StringBuilder();
         for (String name : coreNames) {

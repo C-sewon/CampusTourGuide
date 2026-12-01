@@ -37,7 +37,7 @@ public class GuideDisplayTest {
     public void cardAndCoreSpots() throws IOException {
         List<HomeApi.Course> courses = defaults();
         assertEquals(6, GuideDisplay.cardSpots(courses).size());
-        assertEquals(Arrays.asList("도서관 뒤편", "솔못", "사회과학대 입구"), GuideDisplay.coreSpots(courses));
+        assertEquals(Arrays.asList("도서관 뒤편", "솔못", "박물관"), GuideDisplay.coreSpots(courses));  // #73
     }
 
     @Test
