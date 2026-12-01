@@ -33,6 +33,8 @@ public final class TourHeading implements SensorEventListener {
     private final float[] remapped = new float[9];
     private final float[] angles = new float[3];
     private Float smoothed;
+    /** 편각(진북 - 자북, 도). 위치를 받으면 SpotActivity가 넣는다. 모르면 0 */
+    private volatile float declination;
     private Float lastSent;
 
     public TourHeading(Context context, Listener listener) {
@@ -45,6 +47,11 @@ public final class TourHeading implements SensorEventListener {
     /** 방향 센서가 있는지 */
     public boolean available() {
         return rotation != null;
+    }
+
+    /** 이 위치의 편각. 나침반 값에 더해 진북 기준으로 맞춘다 */
+    public void setDeclination(float degrees) {
+        declination = degrees;
     }
 
     public void start() {
@@ -70,7 +77,7 @@ public final class TourHeading implements SensorEventListener {
         }
         SensorManager.remapCoordinateSystem(matrix, x, y, remapped);
         SensorManager.getOrientation(remapped, angles);
-        float azimuth = normalize((float) Math.toDegrees(angles[0]));
+        float azimuth = trueNorth((float) Math.toDegrees(angles[0]), declination);
 
         smoothed = smoothed == null ? azimuth : smooth(smoothed, azimuth, SMOOTH);
         if (lastSent == null || difference(lastSent, smoothed) >= MIN_CHANGE) {
@@ -85,6 +92,11 @@ public final class TourHeading implements SensorEventListener {
     }
 
     // ---------- 각도 계산 (단위 테스트: TourHeadingTest) ----------
+
+    /** 자북 기준 방향에 편각을 더해 진북 기준으로. 예: 자북 90도, 편각 -8도 → 82도 */
+    static float trueNorth(float magnetic, float declination) {
+        return normalize(magnetic + declination);
+    }
 
     /** 0 이상 360 미만으로 */
     static float normalize(float degrees) {

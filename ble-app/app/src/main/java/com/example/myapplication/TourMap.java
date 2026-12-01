@@ -80,6 +80,14 @@ public final class TourMap {
         return myLocationIcon(context, null);
     }
 
+    private static BitmapDrawable headingIcon;
+
+    /** 북쪽(위)을 바라보는 부채꼴이 붙은 내 위치 점. 한 번만 만들고, 마커를 돌려서 방향을 나타낸다 */
+    public static BitmapDrawable headingIcon(Context context) {
+        if (headingIcon == null) headingIcon = myLocationIcon(context.getApplicationContext(), 0f);
+        return headingIcon;
+    }
+
     /**
      * 내 위치 점. heading(북쪽에서 시계 방향, 도)이 있으면 그쪽으로 반투명 부채꼴을 그린다 (구글 지도처럼).
      * 지도는 돌리지 않으므로 아이콘 위쪽이 북쪽이다.

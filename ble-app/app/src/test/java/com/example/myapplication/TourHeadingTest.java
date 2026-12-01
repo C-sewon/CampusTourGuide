@@ -24,6 +24,13 @@ public class TourHeadingTest {
     }
 
     @Test
+    public void trueNorth_addsDeclination() {
+        // 청주 편각 약 -8도: 나침반이 90도(동쪽)를 가리키면 지도 기준으로는 82도
+        assertEquals(82f, TourHeading.trueNorth(90f, -8f), EPS);
+        assertEquals(355f, TourHeading.trueNorth(3f, -8f), EPS);
+    }
+
+    @Test
     public void smooth_turnsTheShortWay() {
         // 350도에서 10도로: 20도 차이를 반만 → 0도 (거꾸로 170도 쪽으로 돌지 않음)
         assertEquals(0f, TourHeading.smooth(350f, 10f, 0.5f), EPS);

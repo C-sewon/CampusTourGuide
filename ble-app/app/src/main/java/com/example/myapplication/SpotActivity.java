@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.hardware.GeomagneticField;
 import android.location.Location;
 import android.os.Looper;
 import android.graphics.Paint;
@@ -104,7 +105,11 @@ public class SpotActivity extends AppCompatActivity {
             if (myLocation == null) fitPending = true;
             myLocation = new GeoPoint(last.getLatitude(), last.getLongitude());
             // 방향 센서가 없는 폰은 걷는 방향(GPS)으로 대신한다. 멈춰 있으면 방향을 모르므로 숨긴다
+            // 나침반은 자북 기준이라 이 위치의 편각만큼 돌려 진북(지도 위쪽)에 맞춘다. 청주는 약 -8도 (PR #72 리뷰)
+            heading.setDeclination(new GeomagneticField((float) last.getLatitude(), (float) last.getLongitude(),
+                    (float) last.getAltitude(), System.currentTimeMillis()).getDeclination());
             if (!heading.available()) {
+                // GPS 진행 방향은 이미 진북 기준이다
                 myHeading = last.hasBearing() && last.getSpeed() > 0.5f ? last.getBearing() : null;
             }
             showMap();
@@ -172,7 +177,7 @@ public class SpotActivity extends AppCompatActivity {
             myHeading = degrees;
             // 지도 전체를 다시 그리지 않고 내 위치 점만 바꾼다
             if (meMarker != null) {
-                meMarker.setIcon(TourMap.myLocationIcon(this, myHeading));
+                showHeading(meMarker);
                 mapView.invalidate();
             }
         });
@@ -443,7 +448,7 @@ public class SpotActivity extends AppCompatActivity {
             Marker me = new Marker(mapView);
             me.setPosition(myLocation);
             me.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
-            me.setIcon(TourMap.myLocationIcon(this, myHeading));
+            showHeading(me);
             me.setInfoWindow(null);
             me.setOnMarkerClickListener((m, map) -> true);
             mapView.getOverlays().add(me);
@@ -463,6 +468,20 @@ public class SpotActivity extends AppCompatActivity {
             }
         }
         mapView.invalidate();
+    }
+
+    /**
+     * 내 위치 점에 바라보는 방향을 보여 준다. 부채꼴 아이콘은 북쪽 기준으로 한 번만 만들고 마커를 돌린다.
+     * (방향이 바뀔 때마다 아이콘을 새로 만들지 않게, PR #72 리뷰) osmdroid 마커 회전은 반시계 방향이라 부호를 뒤집는다 (공기계에서 확인).
+     */
+    private void showHeading(Marker me) {
+        if (myHeading == null) {
+            me.setIcon(TourMap.myLocationIcon(this));
+            me.setRotation(0f);
+        } else {
+            me.setIcon(TourMap.headingIcon(this));
+            me.setRotation(-myHeading);
+        }
     }
 
     private void retryRoute() {
