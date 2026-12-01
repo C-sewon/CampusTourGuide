@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 카드 사진 아래쪽 그늘: 위는 투명, 아래는 진한 초록 반투명. 사진 위 흰 글씨가 잘 보이게 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:endColor="#B31D3B2A"
+        android:startColor="#001D3B2A" />
+</shape>
