@@ -10,6 +10,10 @@ from .models import Reading
 TEMPERATURE_RANGE = (-20.0, 45.0)  # ℃
 HUMIDITY_RANGE = (0.0, 100.0)  # %
 
+# 센서 시계가 이만큼(초) 빠른 것까지는 허용한다. 더 미래인 값은 받지 않는다.
+# 최신값은 측정 시각이 가장 큰 값이라, 미래 시각의 값이 저장되면 그 뒤의 정상 값이 계속 가려진다.
+FUTURE_TOLERANCE_SECONDS = 300
+
 
 def is_valid_reading(temperature: float, humidity: float | None) -> bool:
     """오류값이 아니면 True. 아래 경우는 센서 오류값으로 본다.

@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import config, database, models
+from . import config, database, models, processing
 
 log = logging.getLogger("lab_sync")
 
@@ -29,7 +29,6 @@ _MONTHS = {
     )
 }
 _TIME_RE = re.compile(r"^\w{3}\s+(\w{3})\s+(\d{1,2})\s+(\d{2}):(\d{2}):(\d{2})\s+(\d{4})$")
-_FUTURE_TOLERANCE = 300  # 센서 시계가 이만큼(초) 빠른 것까지는 허용
 LAB_SENSOR_ID_BASE = 100  # 연구실 센서의 id = 100 + 연구실 번호 (sensor 18 은 118). opensrc 는 1~5 라 겹치지 않는다
 
 
@@ -124,7 +123,7 @@ def sync_rows(db: Session, rows: list[dict], now: int | None = None) -> SyncResu
         except (KeyError, TypeError, ValueError):
             result.invalid += 1
             continue
-        if measured_at is None or measured_at > now + _FUTURE_TOLERANCE:
+        if measured_at is None or measured_at > now + processing.FUTURE_TOLERANCE_SECONDS:
             result.invalid += 1
             continue
 
