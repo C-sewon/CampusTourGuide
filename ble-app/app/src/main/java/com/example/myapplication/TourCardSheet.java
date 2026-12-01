@@ -60,6 +60,7 @@ public final class TourCardSheet {
                 intro.setText(TourCards.firstSentence(card.spot.description));
         }
         intro.setVisibility(intro.getText().length() == 0 ? View.GONE : View.VISIBLE);
+        showPhoto(view, card);
         showCore(context, view, card);
 
         BottomSheetDialog dialog = new BottomSheetDialog(context);
@@ -79,6 +80,28 @@ public final class TourCardSheet {
             behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
         }
         return dialog;
+    }
+
+    /** 장소 사진. 사진이 있는 장소면 이름을 사진 위에 얹어 보여 주고, 없으면 초록 카드 앞면을 쓴다 */
+    private static void showPhoto(View view, TourCards.Card card) {
+        int res = CardPhotos.forSpot(card.spot.id);
+        View frame = view.findViewById(R.id.cardPhoto);
+        View face = view.findViewById(R.id.cardFace);
+        if (res == 0) {
+            frame.setVisibility(View.GONE);
+            face.setVisibility(View.VISIBLE);
+            return;
+        }
+        ImageView photo = view.findViewById(R.id.ivCardPhoto);
+        photo.setImageResource(res);
+        photo.setContentDescription(card.spot.name + " 사진");
+        // 카드 이름과 한 줄 설명을 사진 위에 얹고, 초록 카드 앞면은 숨긴다
+        ((TextView) view.findViewById(R.id.tvPhotoTitle))
+                .setText(((TextView) view.findViewById(R.id.tvCardTitle)).getText());
+        ((TextView) view.findViewById(R.id.tvPhotoSub))
+                .setText(((TextView) view.findViewById(R.id.tvCardSub)).getText());
+        frame.setVisibility(View.VISIBLE);
+        face.setVisibility(View.GONE);
     }
 
     /** 핵심 코스 진행: 장소마다 점(간 곳은 진한 초록) + "핵심 코스 3곳 중 M곳 방문". 핵심 코스 카드가 아니면 숨긴다 */
