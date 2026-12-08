@@ -39,7 +39,7 @@ public final class GuideDisplay {
         return out;
     }
 
-    /** 예: "도서관 뒤편 · 솔못 · 사회과학대 입구". 없으면 빈 글자 */
+    /** 예: "도서관 뒤편 · 솔못 · 박물관". 없으면 빈 글자 */
     public static String join(List<String> names) {
         StringBuilder sb = new StringBuilder();
         for (String n : names) {

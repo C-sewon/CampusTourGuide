@@ -52,12 +52,12 @@ def test_no_sample_text_is_left(tour_client):
 
 def test_course_totals_match_the_numbers_from_the_issue(tour_client):
     totals = {name: c["total_minutes"] for name, c in _courses_by_name(tour_client).items()}
-    assert totals == {"핵심 코스": 25, "정문 코스": 54, "학생 생활 코스": 49}
+    assert totals == {"핵심 코스": 34, "정문 코스": 54, "학생 생활 코스": 49}
 
 
 def test_per_stop_minutes_are_the_numbers_from_the_issue(tour_client):
     expected = {
-        "핵심 코스": [("도서관 뒤편", 5), ("솔못", 13), ("사회과학대 입구", 7)],
+        "핵심 코스": [("도서관 뒤편", 5), ("솔못", 13), ("박물관", 16)],
         "정문 코스": [
             ("정문", 5), ("테니스장", 9), ("대학본부", 7), ("사회과학대 입구", 9),
             ("이마트24 건너편", 5), ("도서관 뒤편", 6), ("솔못", 13),

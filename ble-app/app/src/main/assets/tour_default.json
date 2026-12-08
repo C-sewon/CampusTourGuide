@@ -3,9 +3,9 @@
     "id": 1,
     "name": "핵심 코스",
     "name_en": "Core Course",
-    "description": "더울 때나 추울 때 추천하는 코스. 중앙도서관과 솔못만 둘러봐요.",
+    "description": "더울 때나 추울 때 추천하는 코스. 중앙도서관, 솔못, 박물관만 둘러봐요.",
     "is_core": true,
-    "total_minutes": 25,
+    "total_minutes": 34,
     "spots": [
       {
         "position": 1,
@@ -58,26 +58,19 @@
       },
       {
         "position": 3,
-        "minutes": 7,
+        "minutes": 16,
         "spot": {
-          "id": 4,
-          "name": "사회과학대 입구",
-          "name_en": "College of Social Sciences Entrance",
-          "description": "사회과학대학 본관(N15)과 경영학관(N13) 사이 입구예요. 투어 센서가 있어서 가까이 가면 도착을 알려 줘요.",
+          "id": 10,
+          "name": "박물관",
+          "name_en": "CBNU Museum",
+          "description": "1970년에 문을 연 충북대학교 박물관(S9)이에요. 제1전시실은 국내에서 가장 큰 구석기 전시실로, 두루봉동굴에서 나온 인류화석 '흥수아이'와 소로리 볍씨를 볼 수 있어요.",
           "description_en": null,
-          "latitude": 36.629309,
-          "longitude": 127.45748,
+          "latitude": 36.62779,
+          "longitude": 127.455371,
           "has_card": true,
           "arrival": {
-            "method": "ble_auto",
-            "sensors": [
-              {
-                "sensor_id": 3,
-                "ble_name": "opensrc3",
-                "mac": "B8:27:EB:D3:40:06",
-                "location": "사회과학대 입구"
-              }
-            ]
+            "method": "manual",
+            "sensors": []
           },
           "latest_reading": null,
           "recent_average": null,
